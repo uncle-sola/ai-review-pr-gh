@@ -15,7 +15,7 @@
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_naming"></a> [naming](#module\_naming) | git::https://github.com/uncle-sola/shared-tf.git | ae76f896e2e9aea5127659d526a7f72576cd2e0b |
+| <a name="module_naming"></a> [naming](#module\_naming) | git::https://github.com/uncle-sola/shared-tf.git//modules/naming | 5b11eab0300ab73551a27533ac9fc4a92b47937e |
 
 ## Resources
 
