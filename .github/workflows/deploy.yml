@@ -15,18 +15,18 @@ jobs:
   deploy-dev:
     permissions:
       contents: read
-    uses: uncle-sola/shared-workflows/.github/workflows/terraform-deploy-github.yml@main
+      id-token: write  # Signs in to Azure as ai-review-pr-gh-github with a federated credential (no secret)
+    uses: uncle-sola/shared-workflows/.github/workflows/terraform-deploy-github-oidc.yml@main
     with:
       environment: dev
-      plan-environment: dev-plan  # Same secrets and STATE_* variables as dev, no required reviewers
-    secrets: inherit  # Needed so the dev environment's ARM_* secrets reach the shared workflow
+      plan-environment: dev-plan  # Same AZURE_* and STATE_* variables as dev, no required reviewers
 
   deploy-pre:
     needs: deploy-dev  # Only promote to pre once dev has deployed successfully
     permissions:
       contents: read
-    uses: uncle-sola/shared-workflows/.github/workflows/terraform-deploy-github.yml@main
+      id-token: write  # Signs in to Azure as ai-review-pr-gh-github with a federated credential (no secret)
+    uses: uncle-sola/shared-workflows/.github/workflows/terraform-deploy-github-oidc.yml@main
     with:
       environment: pre
-      plan-environment: pre-plan  # Same secrets and STATE_* variables as pre, no required reviewers
-    secrets: inherit  # Needed so the pre environment's ARM_* secrets reach the shared workflow
+      plan-environment: pre-plan  # Same AZURE_* and STATE_* variables as pre, no required reviewers

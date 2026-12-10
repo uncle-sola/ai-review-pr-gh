@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Terraform locally against the same state as the GitHub workflows, for debugging
-# before checking in. Uses your own Azure CLI login (az login) instead of the service principal.
+# before checking in. Uses your own Azure CLI login (az login) instead of the workflows' ai-review-pr-gh-github identity.
 #
 #   ./scripts/tf.sh init       # connect to the shared azurerm backend
 #   ./scripts/tf.sh plan       # plan and save it as terraform/tfplan
