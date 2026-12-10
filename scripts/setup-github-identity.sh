@@ -97,6 +97,9 @@ fi
 # If the state doesn't have the resource group (first deploy, or after tf.sh destroy), the deploy
 # would try to create it and fail with "already exists". Import it. After a direct delete the
 # state still has it with the same ID, and Terraform just finds it again.
+# tf.sh doesn't switch backends by itself, so init first: otherwise this would read (and import
+# into) whichever environment's state was initialised last.
+ENVIRONMENT="$TF_ENV" "$REPO_ROOT/scripts/tf.sh" init >/dev/null
 STATE_RESOURCES="$(ENVIRONMENT="$TF_ENV" "$REPO_ROOT/scripts/tf.sh" state list)" # Stops here if the state can't be read
 if ! grep -qx "azurerm_resource_group.rg" <<< "$STATE_RESOURCES"; then
   ENVIRONMENT="$TF_ENV" "$REPO_ROOT/scripts/tf.sh" import -input=false azurerm_resource_group.rg "$RG" >&2
