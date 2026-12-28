@@ -9,44 +9,26 @@ resource "azurerm_subnet_network_security_group_association" "subnet_nsg" {
   network_security_group_id = azurerm_network_security_group.nsg.id
 }
 
-resource "azurerm_network_security_rule" "allow_ssh" {
-  name                        = "Allow-SSH"
-  priority                    = 101
-  direction                   = "Inbound"
-  access                      = "Allow"
-  protocol                    = "Tcp"
-  source_port_range           = "*"
-  destination_port_range      = "22"
-  source_address_prefix       = "192.168.128.0/24"
-  destination_address_prefix  = "*"
-  resource_group_name         = azurerm_resource_group.rg.name
-  network_security_group_name = azurerm_network_security_group.nsg.name
+# The NSG rules, one per line. To add a rule, add a line: the key is the rule's name in Azure.
+locals {
+  nsg_inbound = {
+    Allow-SSH  = { priority = 101, from = "192.168.128.0/24", port = "22" }
+    Allow-HTTP = { priority = 200, from = "192.168.128.0/24", port = "80" }
+    Allow-RDP7 = { priority = 300, from = "192.168.120.0/24", port = "3389" }
+  }
 }
 
-resource "azurerm_network_security_rule" "allow_http" {
-  name                        = "Allow-HTTP"
-  priority                    = 200
+resource "azurerm_network_security_rule" "inbound" {
+  for_each = local.nsg_inbound
+
+  name                        = each.key
+  priority                    = each.value.priority
   direction                   = "Inbound"
   access                      = "Allow"
   protocol                    = "Tcp"
   source_port_range           = "*"
-  destination_port_range      = "80"
-  source_address_prefix       = "192.168.128.0/24"
-  destination_address_prefix  = "*"
-  resource_group_name         = azurerm_resource_group.rg.name
-  network_security_group_name = azurerm_network_security_group.nsg.name
-}
-
-
-resource "azurerm_network_security_rule" "allow_rdp" {
-  name                        = "Allow-RDP7"
-  priority                    = 300
-  direction                   = "Inbound"
-  access                      = "Allow"
-  protocol                    = "Tcp"
-  source_port_range           = "*"
-  destination_port_range      = "3389"
-  source_address_prefix       = "192.168.120.0/24"
+  destination_port_range      = each.value.port
+  source_address_prefix       = each.value.from
   destination_address_prefix  = "*"
   resource_group_name         = azurerm_resource_group.rg.name
   network_security_group_name = azurerm_network_security_group.nsg.name
